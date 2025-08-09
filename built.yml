@@ -1,0 +1,30 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:  # Permet de lancer manuellement depuis GitHub Actions
+
+jobs:
+  build:
+    runs-on: ubuntu-20.04
+
+    steps:
+    - name: Récupération du code
+      uses: actions/checkout@v3
+
+    - name: Installation des dépendances système
+      run: |
+        sudo apt update
+        sudo apt install -y python3-pip git zip unzip openjdk-17-jdk \
+            build-essential libffi-dev libssl-dev python3-dev
+        pip install --upgrade pip
+        pip install buildozer cython
+
+    - name: Compilation APK
+      run: |
+        buildozer -v android debug
+
+    - name: Téléchargement de l’APK généré
+      uses: actions/upload-artifact@v3
+      with:
+        name: MEZASEQ25.apk
+        path: bin/*.apk
